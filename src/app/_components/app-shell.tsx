@@ -52,6 +52,7 @@ export function AppLayout(props: { children: ReactNode }) {
             <NavbarLink href={"/"} label={"Home"} />
             <NavbarLink href={"/map"} label={"Map"} />
             <NavbarLink href={"/account/logs"} label={"Scan History"} />
+            <NavbarLink href={"/account/stats"} label={"Stats"} />
             <NavbarLink href={"/account/settings"} label={"Profile"} />
             <NavbarLink href={"/admin"} label={"Admin"} />
           </NavbarProvider>

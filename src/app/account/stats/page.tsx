@@ -1,15 +1,23 @@
-"use client";
-
-import { Card, Center, SimpleGrid, Table, Text, Title } from "@mantine/core";
+import {
+  Card,
+  Center,
+  SimpleGrid,
+  Table,
+  TableTbody,
+  TableTd,
+  TableTr,
+  Text,
+  Title,
+} from "@mantine/core";
 import dayjs from "dayjs";
 
-import { api } from "@/trpc/react";
+import { api } from "@/trpc/server";
 
-export default function StatsPage() {
-  const [drinkLogs] = api.drinkLogs.list.useSuspenseQuery();
-  const [typesDrunk] = api.drinkTypes.getAllDrunk.useSuspenseQuery();
+export default async function StatsPage() {
+  const drinkLogs = await api.drinkLogs.list();
+  const typesDrunk = await api.drinkTypes.getAllDrunk();
 
-  const [firstType] = api.drinkTypes.getFromBarcode.useSuspenseQuery({
+  const firstType = await api.drinkTypes.getFromBarcode({
     barcode: drinkLogs.at(-1)!.barcode,
   });
 
@@ -57,21 +65,21 @@ export default function StatsPage() {
       <Card>
         <Title>Most Drunk</Title>
         <Table>
-          <Table.Tbody>
+          <TableTbody>
             {typesDrunk.slice(0, 5).map((v, idx) => (
-              <Table.Tr key={v.id}>
-                <Table.Td>
+              <TableTr key={v.id}>
+                <TableTd>
                   <Title order={3}>{idx + 1}</Title>
-                </Table.Td>
-                <Table.Td>
+                </TableTd>
+                <TableTd>
                   {v.name.toLowerCase().includes(v.brand.name.toLowerCase())
                     ? v.name
                     : `${v.brand.name} ${v.name}`}
-                </Table.Td>
-                <Table.Td>{v.timesDrunk}</Table.Td>
-              </Table.Tr>
+                </TableTd>
+                <TableTd>{v.timesDrunk}</TableTd>
+              </TableTr>
             ))}
-          </Table.Tbody>
+          </TableTbody>
         </Table>
       </Card>
     </SimpleGrid>
