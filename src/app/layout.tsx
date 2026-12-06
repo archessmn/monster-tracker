@@ -22,9 +22,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" {...mantineHtmlProps}>
-      <head>
-        <ColorSchemeScript defaultColorScheme="auto" />
-      </head>
+      <head>{/* <ColorSchemeScript defaultColorScheme="auto" /> */}</head>
       <body>
         <TRPCReactProvider>
           <MantineProvider defaultColorScheme="auto" theme={theme}>

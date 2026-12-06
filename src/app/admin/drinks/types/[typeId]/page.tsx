@@ -15,7 +15,6 @@ import { useDisclosure } from "@mantine/hooks";
 import { use, useState } from "react";
 import z from "zod";
 
-import DrinkTypesTable from "@/app/_components/types-table";
 import { api } from "@/trpc/react";
 
 export default function DrinkBrandPage({
@@ -30,7 +29,7 @@ export default function DrinkBrandPage({
     { open: openCreateModal, close: closeCreateModal },
   ] = useDisclosure(false);
 
-  const type = api.drinkTypes.readAdmin.useQuery({
+  const type = api.drinkTypes.read.useQuery({
     type_id: params.typeId,
   });
 

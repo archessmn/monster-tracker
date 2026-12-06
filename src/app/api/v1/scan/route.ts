@@ -61,13 +61,6 @@ export async function POST(req: NextRequest) {
     [latitude, longitude] = parsedLocation.data;
   }
 
-  console.log({
-    barcode: parsedBody.data.barcode,
-    datetime: parsedBody.data.datetime,
-    latitude: latitude,
-    longitude: longitude,
-  });
-
   const logRes = await db.drinkLog.create({
     data: {
       barcode: parsedBody.data.barcode,

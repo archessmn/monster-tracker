@@ -1,5 +1,6 @@
 import z from "zod";
 
+import { DrinkBrand, type DrinkType } from "@/db/generated/prisma/client";
 import {
   adminProcedure,
   createTRPCRouter,
@@ -52,7 +53,7 @@ export const drinkTypesRouter = createTRPCRouter({
       };
     }),
 
-  readAdmin: adminProcedure
+  read: adminProcedure
     .input(z.object({ type_id: z.cuid2() }))
     .query(async ({ ctx, input }) => {
       const drinkType = await ctx.db.drinkType.findUnique({
@@ -67,4 +68,78 @@ export const drinkTypesRouter = createTRPCRouter({
 
       return drinkType;
     }),
+
+  getFromBarcode: protectedProcedure
+    .input(z.object({ barcode: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const drinkType = await ctx.db.drinkType.findFirst({
+        where: {
+          barcodes: {
+            some: {
+              barcode: input.barcode,
+            },
+          },
+        },
+        include: {
+          brand: true,
+        },
+      });
+
+      return drinkType;
+    }),
+
+  getAllDrunk: protectedProcedure.query(async ({ ctx }) => {
+    const barcodes = await ctx.db.drinkLog.findMany({
+      where: {
+        user_id: ctx.session.user.id,
+      },
+    });
+
+    const drinkTypesDrunk = await ctx.db.drinkType.findMany({
+      where: {
+        barcodes: {
+          some: {
+            barcode: {
+              in: [...new Set(barcodes.map((v) => v.barcode))],
+            },
+          },
+        },
+      },
+      include: {
+        brand: true,
+        barcodes: true,
+      },
+    });
+
+    const timesDrunkMap = new Map<
+      string,
+      DrinkType & { brand: DrinkBrand; timesDrunk: number }
+    >();
+
+    barcodes.map((v) => {
+      const type = drinkTypesDrunk.find(
+        (dt) => !!dt.barcodes.find((b) => b.barcode == v.barcode),
+      );
+
+      if (!type) return;
+
+      const initial = timesDrunkMap.get(type.id);
+      timesDrunkMap.set(type.id, {
+        ...type,
+        timesDrunk: initial ? initial.timesDrunk + 1 : 1,
+      });
+    });
+
+    // drinkTypesDrunk.map((v) => {
+    //   const initial = timesDrunkMap.get(v.id);
+    //   timesDrunkMap.set(v.id, {
+    //     ...v,
+    //     timesDrunk: initial ? initial.timesDrunk + 1 : 1,
+    //   });
+    // });
+
+    return [...timesDrunkMap.values()].sort(
+      (a, b) => b.timesDrunk - a.timesDrunk,
+    );
+  }),
 });
