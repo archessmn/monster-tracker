@@ -1,3 +1,5 @@
+import "leaflet/dist/leaflet.css";
+
 import {
   Card,
   Center,
@@ -10,8 +12,13 @@ import {
   Title,
 } from "@mantine/core";
 import dayjs from "dayjs";
+import dynamic from "next/dynamic";
 
 import { api } from "@/trpc/server";
+
+const AvgLocPlotter = dynamic(
+  () => import("@/app/_components/avg-loc-plotter"),
+);
 
 export default async function StatsPage() {
   const drinkLogs = await api.drinkLogs.list();
@@ -29,8 +36,24 @@ export default async function StatsPage() {
         Math.round(v.caffeine_100ml * (v.total_ml / 100)) * v.timesDrunk),
   );
 
+  let avgLat = 0;
+  let avgLong = 0;
+
+  let withLoc = 0;
+
+  drinkLogs.map((v) => {
+    if (v.latitude && v.longitude) {
+      withLoc += 1;
+      avgLat += v.latitude ?? 0;
+      avgLong += v.longitude ?? 0;
+    }
+  });
+
+  avgLat = avgLat / withLoc;
+  avgLong = avgLong / withLoc;
+
   return (
-    <SimpleGrid minColWidth={"400px"}>
+    <SimpleGrid cols={{ sm: 1, md: 2 }}>
       <Card>
         <Title>First Drink</Title>
         <Text>
@@ -81,6 +104,10 @@ export default async function StatsPage() {
             ))}
           </TableTbody>
         </Table>
+      </Card>
+      <Card>
+        <Title>Average Location</Title>
+        <AvgLocPlotter latitude={avgLat} longitude={avgLong} />
       </Card>
     </SimpleGrid>
   );
